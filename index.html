@@ -258,9 +258,34 @@
   .ticker .news { animation: news-up var(--news-dur, 40s) linear infinite; will-change: transform; }
   .ticker .news li, .ticker .news li:first-child { border-top: 0; border-bottom: 1px solid var(--line); }
   .ticker .news li.more { display: grid; }
-  .ticker .news-view:hover .news, .ticker.paused .news { animation-play-state: paused; }
+  .ticker .news-view:hover .news, .ticker.paused .news, .ticker.hold .news { animation-play-state: paused; }
   @keyframes news-up { from { transform: translateY(0); } to { transform: translateY(-50%); } }
   @media (max-width: 560px) { .ticker .news-view { height: 360px; } }
+  /* a click on the news card opens every item in a pop-up */
+  .news-card.clickable { cursor: pointer; transition: box-shadow .2s; }
+  .news-card.clickable:hover { box-shadow: var(--shadow), 0 0 0 2px rgba(51, 51, 178, .25); }
+  .news-actions { display: flex; flex-wrap: wrap; gap: 4px 22px; }
+  html.modal-open { overflow: hidden; }
+  .news-dialog { position: fixed; inset: 0; width: min(660px, calc(100vw - 32px)); max-height: min(86vh, 780px); max-height: min(86dvh, 780px); margin: auto; padding: 0; border: 0; border-radius: 18px; background: var(--surface); color: var(--text); box-shadow: 0 28px 80px -20px rgba(0, 0, 0, .55); overflow: hidden; }
+  .news-dialog:not([open]) { display: none; }
+  .news-dialog[open] { display: flex; flex-direction: column; }
+  .news-dialog::backdrop { background: rgba(11, 13, 31, .62); }
+  .nd-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex: none; padding: 14px 16px 14px 22px; background: var(--bar); }
+  .nd-head h2 { display: flex; align-items: center; gap: 10px; font-size: 21px; color: #fff; }
+  .nd-head h2 svg { width: 22px; height: 22px; color: #ff8cc6; }
+  .nd-count { padding: 2px 10px; border-radius: 999px; background: rgba(255, 255, 255, .18); font: 700 13px var(--sans); }
+  .nd-close { display: grid; place-items: center; flex: none; width: 38px; height: 38px; padding: 0; border: 1px solid rgba(255, 255, 255, .5); border-radius: 50%; background: transparent; color: #fff; cursor: pointer; }
+  .nd-close svg { width: 18px; height: 18px; }
+  .nd-close:hover { background: rgba(255, 255, 255, .16); }
+  .nd-close:focus-visible { outline-color: #fff; }
+  .news.nd-list { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 6px 22px 16px; overscroll-behavior: contain; }
+  .news.nd-list:focus { outline: none; }
+  .news.nd-list li.more { display: grid; }
+  .news.nd-list li.flash { animation: nd-flash 2.2s ease-out; }
+  @keyframes nd-flash {
+    from { background: rgba(230, 51, 143, .14); box-shadow: 0 0 0 10px rgba(230, 51, 143, .14); }
+    to { background: transparent; box-shadow: 0 0 0 10px transparent; }
+  }
   .prose { max-width: 70ch; }
   .prose p { margin: 0 0 18px; font-size: 17.5px; line-height: 1.8; color: var(--text-2); }
   .prose p:last-child { margin-bottom: 0; }
@@ -493,7 +518,7 @@
   .copy { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; margin-top: 50px; padding-top: 20px; border-top: 1px solid rgba(255, 255, 255, .16); font-size: 13.5px; }
 
   @media print {
-    .site-header, .scan-band, .pub-tools, .act, .link-btn, .actions, .blob, .dot, .cta .btn, .footer .btn { display: none !important; }
+    .site-header, .scan-band, .pub-tools, .act, .link-btn, .actions, .blob, .dot, .cta .btn, .footer .btn, .news-dialog { display: none !important; }
     .section, .hero, .footer { background: #fff !important; color: #000 !important; }
     .news li.more { display: grid; }
     .ticker .news-view { height: auto; overflow: visible; -webkit-mask-image: none; mask-image: none; }
@@ -560,9 +585,10 @@
 
     <aside class="news-card" aria-labelledby="news-title">
       <h3 id="news-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 22h14a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-4 0V11h4"/><path d="M10 6h6M10 10h6M10 14h4"/></svg>Latest news</h3>
-      <!-- NEWS: newest first. The list scrolls by itself like a news ticker (it pauses under the mouse
-           and with the Pause button). For visitors who turn off animation, items with class="more"
-           stay hidden until "Show all". -->
+      <!-- NEWS: newest first; add or edit items only here. The list scrolls by itself like a news
+           ticker (it pauses under the mouse and with the Pause button). A click on the card or on
+           "View all news" opens every item in a pop-up window, copied from this list. Visitors who
+           turn off animation see a short list without the items marked class="more". -->
       <div class="news-view" id="news-view">
       <ol class="news" id="news">
         <li><time>2026</time><span>Poisson-constrained ℓ<sub>1/2</sub> directional total variation for low-dose limited-angle CT accepted at <strong>IEEE CMES 2027</strong>.</span></li>
@@ -578,8 +604,10 @@
         <li class="more"><time>2025</time><span>Patent application <em>Fasal Kavach</em> published (Indian application 202511005304).</span></li>
       </ol>
       </div>
-      <button class="link-btn" id="news-toggle" type="button" aria-expanded="false" aria-controls="news">Show all news</button>
-      <button class="link-btn" id="news-pause" type="button" aria-pressed="false" hidden>Pause</button>
+      <div class="news-actions">
+        <button class="link-btn" id="news-toggle" type="button" hidden>View all news</button>
+        <button class="link-btn" id="news-pause" type="button" aria-pressed="false" hidden>Pause</button>
+      </div>
     </aside>
   </div>
 </section>
@@ -1038,6 +1066,15 @@
   </div>
 </footer>
 
+<!-- All news pop-up: filled from the "Latest news" list by the script, so it needs no editing -->
+<dialog class="news-dialog" id="news-dialog" aria-labelledby="news-dialog-title">
+  <div class="nd-head">
+    <h2 id="news-dialog-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 22h14a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-4 0V11h4"/><path d="M10 6h6M10 10h6M10 14h4"/></svg>All news <span class="nd-count" id="news-count"></span></h2>
+    <button class="nd-close" type="button" aria-label="Close" data-close><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+  </div>
+  <ol class="news nd-list" id="news-all" tabindex="-1" autofocus></ol>
+</dialog>
+
 <script>
 /* =====================================================================
    PUBLICATIONS — edit this list to add or correct papers.
@@ -1201,15 +1238,75 @@ const PUBS = [
     byId.forEach((a, id) => { const s = document.getElementById(id); if (s) io.observe(s); });
   });
 
-  /* ---------- News: auto-scrolling ticker; "Show all" for visitors who turn off animation ---------- */
+  /* ---------- News: auto-scrolling ticker; a click on the card or on "View all news" opens the full list ---------- */
   safe(() => {
     const btn = document.getElementById('news-toggle'), list = document.getElementById('news');
     const view = document.getElementById('news-view'), pause = document.getElementById('news-pause');
     const card = list.closest('.news-card');
+    const dlg = document.getElementById('news-dialog'), all = document.getElementById('news-all');
     const items = Array.from(list.children);
-    // fixed colour per item, so the copied half of the ticker matches the original
+    // fixed colour per item, so the copied half of the ticker and the pop-up match the original
     const COLORS = ['#3333b2', '#e6338f', '#16a34a', '#f97316', '#0891b2', '#7c3aed'];
     items.forEach((li, i) => li.style.setProperty('--c', COLORS[i % COLORS.length]));
+
+    // all news in a pop-up (native <dialog>; a plain fixed box in very old browsers)
+    let dialogReady = false;
+    if (dlg && all && card && items.length) {
+      items.forEach((li) => all.appendChild(li.cloneNode(true)));
+      const count = document.getElementById('news-count');
+      if (count) count.textContent = items.length;
+      const native = typeof dlg.showModal === 'function';
+      const root = document.documentElement;
+      let opener = null;
+      const onClosed = () => {
+        root.classList.remove('modal-open');
+        root.style.paddingRight = '';
+        card.classList.remove('hold');
+        if (opener && typeof opener.focus === 'function' && document.contains(opener)) opener.focus();
+        opener = null;
+      };
+      const openAll = (idx) => {
+        if (dlg.hasAttribute('open')) return;
+        opener = document.activeElement;
+        const bar = window.innerWidth - root.clientWidth; // keeps the page from shifting when its scrollbar hides
+        root.classList.add('modal-open');
+        if (bar > 0) root.style.paddingRight = bar + 'px';
+        card.classList.add('hold');
+        if (native) dlg.showModal(); else dlg.setAttribute('open', '');
+        all.scrollTop = 0;
+        const li = idx >= 0 ? all.children[idx] : null;
+        if (li) { // show the clicked item in the middle of the list and flash it
+          all.scrollTop = Math.max(0, li.offsetTop - all.offsetTop - (all.clientHeight - li.offsetHeight) / 2);
+          li.classList.remove('flash');
+          void li.offsetWidth;
+          li.classList.add('flash');
+        }
+      };
+      const closeAll = () => {
+        if (native) dlg.close();
+        else { dlg.removeAttribute('open'); onClosed(); }
+      };
+      if (native) dlg.addEventListener('close', onClosed);
+      else document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && dlg.hasAttribute('open')) closeAll(); });
+      // a click on the dark backdrop or on the close button closes it
+      dlg.addEventListener('click', (e) => { if (e.target === dlg || e.target.closest('[data-close]')) closeAll(); });
+
+      btn.textContent = 'View all news (' + items.length + ')';
+      btn.setAttribute('aria-haspopup', 'dialog');
+      btn.setAttribute('aria-controls', 'news-dialog');
+      btn.hidden = false;
+      btn.addEventListener('click', () => openAll(-1));
+      card.classList.add('clickable');
+      if (view) view.title = 'Click to see all news';
+      card.addEventListener('click', (e) => {
+        if (e.target.closest('button, a')) return;
+        const sel = window.getSelection && window.getSelection();
+        if (sel && !sel.isCollapsed && card.contains(sel.anchorNode)) return; // let visitors select text
+        const li = e.target.closest('li');
+        openAll(li && list.contains(li) ? Array.prototype.indexOf.call(list.children, li) % items.length : -1);
+      });
+      dialogReady = true;
+    }
 
     const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (!reduce && view && pause && card && items.length > 3) {
@@ -1219,7 +1316,6 @@ const PUBS = [
         list.appendChild(copy);
       });
       card.classList.add('ticker');
-      btn.hidden = true;
       pause.hidden = false;
       const SPEED = 28; // pixels per second
       const setSpeed = () => {
@@ -1238,9 +1334,14 @@ const PUBS = [
       return;
     }
 
-    if (!list.querySelectorAll('li.more').length) { btn.hidden = true; return; }
+    if (dialogReady) return; // "View all news" opens the pop-up
+    // fallback without the pop-up: expand the list in place
+    if (!list.querySelectorAll('li.more').length) return;
     const label = 'Show all news (' + items.length + ')';
     btn.textContent = label;
+    btn.setAttribute('aria-controls', 'news');
+    btn.setAttribute('aria-expanded', 'false');
+    btn.hidden = false;
     btn.addEventListener('click', () => {
       const open = list.classList.toggle('expanded');
       btn.setAttribute('aria-expanded', String(open));
