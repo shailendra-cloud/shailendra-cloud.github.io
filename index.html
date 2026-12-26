@@ -261,30 +261,41 @@
   .ticker .news-view:hover .news, .ticker.paused .news, .ticker.hold .news { animation-play-state: paused; }
   @keyframes news-up { from { transform: translateY(0); } to { transform: translateY(-50%); } }
   @media (max-width: 560px) { .ticker .news-view { height: 360px; } }
-  /* a click on the news card opens every item in a pop-up */
+  /* a click on the news card opens every item on a full-screen page that scrolls */
   .news-card.clickable { cursor: pointer; transition: box-shadow .2s; }
   .news-card.clickable:hover { box-shadow: var(--shadow), 0 0 0 2px rgba(51, 51, 178, .25); }
   .news-actions { display: flex; flex-wrap: wrap; gap: 4px 22px; }
   html.modal-open { overflow: hidden; }
-  .news-dialog { position: fixed; inset: 0; width: min(660px, calc(100vw - 32px)); max-height: min(86vh, 780px); max-height: min(86dvh, 780px); margin: auto; padding: 0; border: 0; border-radius: 18px; background: var(--surface); color: var(--text); box-shadow: 0 28px 80px -20px rgba(0, 0, 0, .55); overflow: hidden; }
+  .news-dialog { position: fixed; inset: 0; z-index: 100; width: 100%; height: 100%; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: var(--bg-soft); color: var(--text); overflow: hidden; }
   .news-dialog:not([open]) { display: none; }
-  .news-dialog[open] { display: flex; flex-direction: column; }
-  .news-dialog::backdrop { background: rgba(11, 13, 31, .62); }
-  .nd-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex: none; padding: 14px 16px 14px 22px; background: var(--bar); }
-  .nd-head h2 { display: flex; align-items: center; gap: 10px; font-size: 21px; color: #fff; }
+  .news-dialog[open] { display: flex; flex-direction: column; animation: nd-in .2s ease-out; }
+  .news-dialog::backdrop { background: transparent; }
+  @keyframes nd-in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+  @media (prefers-reduced-motion: reduce) { .news-dialog[open] { animation: none; } }
+  /* the title lines up with the news column; the close button stays in the top right corner */
+  .nd-head { position: relative; display: flex; align-items: center; flex: none; min-height: 64px; padding: 10px max(72px, calc(50% - 430px)) 10px max(18px, calc(50% - 430px)); background: var(--bar); box-shadow: 0 4px 18px -8px rgba(0, 0, 0, .45); }
+  .nd-head h2 { display: flex; align-items: center; gap: 10px; font-size: 23px; color: #fff; }
   .nd-head h2 svg { width: 22px; height: 22px; color: #ff8cc6; }
   .nd-count { padding: 2px 10px; border-radius: 999px; background: rgba(255, 255, 255, .18); font: 700 13px var(--sans); }
-  .nd-close { display: grid; place-items: center; flex: none; width: 38px; height: 38px; padding: 0; border: 1px solid rgba(255, 255, 255, .5); border-radius: 50%; background: transparent; color: #fff; cursor: pointer; }
+  .nd-close { position: absolute; top: 50%; right: 18px; display: grid; place-items: center; width: 40px; height: 40px; margin-top: -20px; padding: 0; border: 1px solid rgba(255, 255, 255, .5); border-radius: 50%; background: transparent; color: #fff; cursor: pointer; }
   .nd-close svg { width: 18px; height: 18px; }
   .nd-close:hover { background: rgba(255, 255, 255, .16); }
   .nd-close:focus-visible { outline-color: #fff; }
-  .news.nd-list { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 6px 22px 16px; overscroll-behavior: contain; }
+  /* the list is the part that scrolls; its side padding keeps the items in a column of at most 860px */
+  .news.nd-list { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 26px max(18px, calc(50% - 430px)) 64px; overscroll-behavior: contain; }
   .news.nd-list:focus { outline: none; }
+  .news.nd-list li { grid-template-columns: 60px minmax(0, 1fr); gap: 16px; margin-bottom: 12px; padding: 18px 20px; border: 0; border-radius: 16px; background: var(--surface); box-shadow: var(--shadow-s); font-size: 17px; line-height: 1.6; }
+  .news.nd-list time { padding: 4px 0; font-size: 13.5px; }
   .news.nd-list li.more { display: grid; }
   .news.nd-list li.flash { animation: nd-flash 2.2s ease-out; }
   @keyframes nd-flash {
-    from { background: rgba(230, 51, 143, .14); box-shadow: 0 0 0 10px rgba(230, 51, 143, .14); }
-    to { background: transparent; box-shadow: 0 0 0 10px transparent; }
+    from { outline: 3px solid rgba(230, 51, 143, .75); outline-offset: 3px; }
+    to { outline: 3px solid rgba(230, 51, 143, 0); outline-offset: 3px; }
+  }
+  @media (max-width: 560px) {
+    .nd-head h2 { font-size: 20px; }
+    .news.nd-list { padding-top: 16px; padding-bottom: 40px; }
+    .news.nd-list li { grid-template-columns: 52px minmax(0, 1fr); gap: 12px; padding: 14px; font-size: 15.5px; }
   }
   .prose { max-width: 70ch; }
   .prose p { margin: 0 0 18px; font-size: 17.5px; line-height: 1.8; color: var(--text-2); }
@@ -299,6 +310,8 @@
   .news time { padding: 3px 0; border-radius: 8px; background: var(--c, var(--indigo)); color: #fff; font-size: 12.5px; font-weight: 900; text-align: center; }
   .news strong { color: var(--text); }
   .news em { white-space: nowrap; }
+  /* a paper named in the news reads as plain text until it has a DOI or URL in the PUBS list; then it is a link */
+  .news li a:not([href]), .news li a:not([href]):hover { color: inherit; text-decoration: none; }
   .news li.more { display: none; }
   .news.expanded li.more { display: grid; }
   .news li:nth-child(6n+1) { --c: #3333b2; } .news li:nth-child(6n+2) { --c: #e6338f; } .news li:nth-child(6n+3) { --c: #16a34a; }
@@ -395,23 +408,6 @@
     .ach-ring span { width: 124px; height: 124px; font-size: 16px; }
   }
 
-  /* Awards: the certificate beside its details */
-  .award { display: flex; align-items: center; gap: 28px; padding: 22px; border-radius: 18px; background: var(--surface); box-shadow: var(--shadow); }
-  .award + .award { margin-top: 20px; }
-  .award-cert { flex: none; width: 40%; max-width: 400px; margin: 0; }
-  .award-cert a { display: block; overflow: hidden; border: 1px solid var(--line-2); border-radius: 10px; cursor: zoom-in; }
-  .award-cert a:hover { border-color: var(--pink); }
-  .award-cert img { display: block; width: 100%; height: auto; }
-  .award-body { display: flex; flex: 1; flex-direction: column; gap: 8px; min-width: 0; }
-  .award-body .top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 10px; }
-  .award-body h4 { margin: 0; font: 700 21px/1.3 var(--serif); color: var(--text); }
-  .award-body p { margin: 0; font-size: 15.5px; color: var(--text-2); }
-  .award-body .who { font-size: 14.5px; color: var(--muted); }
-  @media (max-width: 760px) {
-    .award { flex-direction: column; align-items: stretch; gap: 18px; }
-    .award-cert { width: 100%; max-width: none; }
-  }
-
   /* Tables in the slide style: cyan header, ice rows */
   .table-wrap { overflow-x: auto; border-radius: 16px; box-shadow: var(--shadow); }
   table.cyan { width: 100%; min-width: 620px; border-collapse: collapse; background: var(--surface); font-size: 15px; }
@@ -421,7 +417,7 @@
   table.cyan td:first-child { font: 600 16px/1.45 var(--serif); color: var(--text); }
   table.cyan td:nth-child(2), table.cyan td:nth-child(3) { white-space: nowrap; }
   .status { display: inline-block; padding: 3px 11px; border-radius: 999px; color: #fff; font-size: 13px; font-weight: 900; white-space: nowrap; }
-  .s-done { background: #16a34a; } .s-near { background: #f97316; } .s-on { background: #2563eb; } .s-pub { background: #7c3aed; } .s-filed { background: #0891b2; } .s-grant { background: #e6338f; } .s-award { background: #a16207; }
+  .s-done { background: #16a34a; } .s-near { background: #f97316; } .s-on { background: #2563eb; } .s-pub { background: #7c3aed; } .s-filed { background: #0891b2; } .s-grant { background: #e6338f; }
 
   .cards-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
   @media (max-width: 760px) { .cards-2 { grid-template-columns: minmax(0, 1fr); } }
@@ -604,21 +600,24 @@
       <h3 id="news-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 22h14a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-4 0V11h4"/><path d="M10 6h6M10 10h6M10 14h4"/></svg>Latest news</h3>
       <!-- NEWS: newest first; add or edit items only here. The list scrolls by itself like a news
            ticker (it pauses under the mouse and with the Pause button). A click on the card or on
-           "View all news" opens every item in a pop-up window, copied from this list. Visitors who
-           turn off animation see a short list without the items marked class="more". -->
+           "View all news" opens every item on a full-screen page that scrolls, copied from this list.
+           Visitors who turn off animation see a short list without the items marked class="more".
+           LINKS: wrap a paper in <a data-paper="first words of its title as written in the PUBS list">.
+           It turns into a link by itself once that paper has a doi or url in PUBS, and reads as plain
+           text until then. An ordinary <a href="..."> link also works anywhere in an item. -->
       <div class="news-view" id="news-view">
       <ol class="news" id="news">
-        <li><time>2026</time><span><em>PW-STAD</em> received a Special Mention in the Best Paper Award at <strong>ICVGIP 2026</strong>, Kolkata.</span></li>
+        <li><time>2026</time><span><a data-paper="PW-STAD: Photon-Weighted"><em>PW-STAD</em></a> received a Special Mention in the Best Paper Award at <strong>ICVGIP 2026</strong>, Kolkata.</span></li>
         <li><time>2026</time><span>Poisson-constrained ℓ<sub>1/2</sub> directional total variation for low-dose limited-angle CT accepted at <strong>IEEE CMES 2027</strong>.</span></li>
-        <li><time>2026</time><span>Two papers accepted at <strong>OCIT 2026</strong>: <em>SQI-Adapt</em> for multimodal driver drowsiness detection and <em>CRF-PMSAM</em> for sEMG gesture recognition.</span></li>
-        <li><time>2026</time><span>MLEM reconstruction with fractional-order multi-notch spectral regularization, in <strong>IEEE Signal Processing Letters</strong>.</span></li>
-        <li><time>2026</time><span>Three papers accepted at <strong>ICVGIP 2026</strong>: <em>SIA</em>, <em>PW-STAD</em> and <em>SF-UPER</em>.</span></li>
-        <li class="more"><time>2026</time><span>Low-light driver drowsiness detection with dual attention and explainable AI published in <strong>Scientific Reports</strong>.</span></li>
-        <li class="more"><time>2026</time><span>EEG–ECG fusion for driver cognitive load accepted at <strong>CODS 2026</strong>.</span></li>
-        <li class="more"><time>2026</time><span>LOSO benchmarking for camera-based drowsiness detection accepted at <strong>IEEE DELCON 2026</strong>.</span></li>
-        <li class="more"><time>2026</time><span>Robust inner-speech EEG modelling accepted at <strong>ICIIS 2026</strong>.</span></li>
-        <li class="more"><time>2026</time><span><em>USRNet</em> for underwater scene restoration published in the <strong>Journal of Visual Communication and Image Representation</strong>.</span></li>
-        <li class="more"><time>2026</time><span>Three papers published at <strong>IEEE IATMSI 2026</strong>: <em>RED-CTNet</em> for low-dose CT, <em>MSGNet</em> for underwater image restoration and <em>Multimodal FactCheckNet</em> for fake-news detection.</span></li>
+        <li><time>2026</time><span>Two papers accepted at <strong>OCIT 2026</strong>: <a data-paper="SQI-Adapt"><em>SQI-Adapt</em></a> for multimodal driver drowsiness detection and <a data-paper="CRF-PMSAM"><em>CRF-PMSAM</em></a> for sEMG gesture recognition.</span></li>
+        <li><time>2026</time><span><a data-paper="MLEM reconstruction with fractional-order multi-notch spectral regularization">MLEM reconstruction with fractional-order multi-notch spectral regularization</a>, in <strong>IEEE Signal Processing Letters</strong>.</span></li>
+        <li><time>2026</time><span>Three papers accepted at <strong>ICVGIP 2026</strong>: <a data-paper="SIA: A Subject Identifiability"><em>SIA</em></a>, <a data-paper="PW-STAD: Photon-Weighted"><em>PW-STAD</em></a> and <a data-paper="SF-UPER: Stokes-Faithful"><em>SF-UPER</em></a>.</span></li>
+        <li class="more"><time>2026</time><span><a data-paper="Low-light driver drowsiness detection">Low-light driver drowsiness detection with dual attention and explainable AI</a> published in <strong>Scientific Reports</strong>.</span></li>
+        <li class="more"><time>2026</time><span><a data-paper="Attention-Based Multimodal EEG-ECG Fusion">EEG–ECG fusion for driver cognitive load</a> accepted at <strong>CODS 2026</strong>.</span></li>
+        <li class="more"><time>2026</time><span><a data-paper="LOSO-Based Benchmarking">LOSO benchmarking for camera-based drowsiness detection</a> accepted at <strong>IEEE DELCON 2026</strong>.</span></li>
+        <li class="more"><time>2026</time><span><a data-paper="Learning Locally Consistent Representations">Robust inner-speech EEG modelling</a> accepted at <strong>ICIIS 2026</strong>.</span></li>
+        <li class="more"><time>2026</time><span><a data-paper="USRNet"><em>USRNet</em></a> for underwater scene restoration published in the <strong>Journal of Visual Communication and Image Representation</strong>.</span></li>
+        <li class="more"><time>2026</time><span>Three papers published at <strong>IEEE IATMSI 2026</strong>: <a data-paper="RED-CTNet"><em>RED-CTNet</em></a> for low-dose CT, <a data-paper="MSGNet"><em>MSGNet</em></a> for underwater image restoration and <a data-paper="Multimodal FactCheckNet"><em>Multimodal FactCheckNet</em></a> for fake-news detection.</span></li>
         <li class="more"><time>2025</time><span>Patent application <em>Fasal Kavach</em> published (Indian application 202511005304).</span></li>
       </ol>
       </div>
@@ -844,23 +843,6 @@
         </article>
       </div>
 
-      <!-- AWARDS: newest first; copy one <article class="award"> block per award. The certificate
-           image sits in the repository root. If the image is missing, the details show without it. -->
-      <h3 class="sub-title" id="awards">Awards and recognition</h3>
-      <article class="award">
-        <figure class="award-cert">
-          <a href="icvgip2026-special-mention.jpg" target="_blank" rel="noopener" title="Open the certificate at full size">
-            <img src="icvgip2026-special-mention.jpg" alt="Certificate of the ICVGIP Best Paper Award 2026: Special Mention for the paper PW-STAD by Shailendra Tiwari, Manju Khurana and Anurag Tiwari" width="1355" height="997" loading="lazy" decoding="async" onerror="this.closest('figure').remove()">
-          </a>
-        </figure>
-        <div class="award-body">
-          <div class="top"><span class="status s-award">ICVGIP 2026</span><span class="pod-sub">Kolkata, 21 to 24 December 2026</span></div>
-          <h4>Special Mention, Best Paper Award</h4>
-          <p>For the paper <em>PW-STAD: Photon-Weighted Structure-Tensor Anisotropic Diffusion for Sparse-View CT Reconstruction</em></p>
-          <p class="who">S. Tiwari, M. Khurana, A. Tiwari</p>
-        </div>
-      </article>
-
       <h3 class="sub-title">Doctoral supervision</h3>
       <div class="table-wrap">
         <table class="cyan">
@@ -926,7 +908,6 @@
           </svg>
           <div class="feat-body">
             <span class="venue" style="--c:#3333b2">ICVGIP 2026, accepted</span>
-            <span class="venue" style="--c:#a16207">Special Mention, Best Paper Award</span>
             <h3><a href="https://scholar.google.com/scholar?q=%22PW-STAD%22+sparse-view+CT" target="_blank" rel="noopener">PW-STAD: Photon-Weighted Structure-Tensor Anisotropic Diffusion for Sparse-View CT Reconstruction</a></h3>
             <p>Training-free sparse-view CT reconstruction with photon-weighted, structure-tensor-guided anisotropic diffusion.</p>
             <div class="authors"><strong>S. Tiwari</strong>, M. Khurana, A. Tiwari</div>
@@ -1102,11 +1083,11 @@
   </div>
 </footer>
 
-<!-- All news pop-up: filled from the "Latest news" list by the script, so it needs no editing -->
+<!-- All news, full screen: filled from the "Latest news" list by the script, so it needs no editing -->
 <dialog class="news-dialog" id="news-dialog" aria-labelledby="news-dialog-title">
   <div class="nd-head">
     <h2 id="news-dialog-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 22h14a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-4 0V11h4"/><path d="M10 6h6M10 10h6M10 14h4"/></svg>All news <span class="nd-count" id="news-count"></span></h2>
-    <button class="nd-close" type="button" aria-label="Close" data-close><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    <button class="nd-close" type="button" aria-label="Close" title="Close" data-close><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
   </div>
   <ol class="news nd-list" id="news-all" tabindex="-1" autofocus></ol>
 </dialog>
@@ -1127,9 +1108,9 @@
    buttons are computed from this list, so they stay in step with it.
    ===================================================================== */
 const PUBS = [
-  { y: 2026, t: 'journal', title: 'MLEM reconstruction with fractional-order multi-notch spectral regularization', a: 'A. P. Singh, M. Khurana, S. Tiwari', v: 'IEEE Signal Processing Letters', url: 'https://ieeexplore.ieee.org/document/11683357/', sci: 1, jif: 3.6 },
+  { y: 2026, t: 'journal', title: 'MLEM reconstruction with fractional-order multi-notch spectral regularization', a: 'A. P. Singh, M. Khurana, S. Tiwari', v: 'IEEE Signal Processing Letters', doi: '10.1109/LSP.2026.3731913', url: 'https://ieeexplore.ieee.org/document/11683357/', sci: 1, jif: 3.6 },
   { y: 2026, t: 'journal', title: 'Low-light driver drowsiness detection for real-time safety assistance using dual attention mechanisms in deep learning model', a: 'S. Saxena, Angel, M. Khurana, S. Tiwari, H. K. Shakya', v: 'Scientific Reports', d: 'Nature Portfolio, vol. 16', doi: '10.1038/s41598-026-44442-3', sci: 1, jif: 4.9 },
-  { y: 2026, t: 'journal', title: 'USRNet: A simple yet effective underwater scene restoration network', a: 'S. Thakur, J. Bhattacharya, S. Tiwari', v: 'Journal of Visual Communication and Image Representation', d: 'Elsevier, Art. no. 104710', sci: 1, jif: 2.8 },
+  { y: 2026, t: 'journal', title: 'USRNet: A simple yet effective underwater scene restoration network', a: 'S. Thakur, J. Bhattacharya, S. Tiwari', v: 'Journal of Visual Communication and Image Representation', d: 'Elsevier, Art. no. 104710', doi: '10.1016/j.jvcir.2026.104710', sci: 1, jif: 2.8 },
   { y: 2026, t: 'conf', st: 'Accepted', title: 'PW-STAD: Photon-Weighted Structure-Tensor Anisotropic Diffusion for Sparse-View CT Reconstruction', a: 'S. Tiwari, M. Khurana, A. Tiwari', v: 'Indian Conference on Computer Vision, Graphics and Image Processing (ICVGIP 2026)', repo: 'PW-STAD' },
   { y: 2026, t: 'conf', st: 'Accepted', title: 'SIA: A Subject Identifiability Auditing Framework for Detecting Patient-Level Leakage in Medical Imaging Benchmarks', a: 'A. Tiwari, S. Tiwari', v: 'Indian Conference on Computer Vision, Graphics and Image Processing (ICVGIP 2026)', code: 'https://github.com/anuragtiwari575/SIA-subject-identifiability-audit' },
   { y: 2026, t: 'conf', title: 'RED-CTNet: A Mish-activated residual encoder-decoder for low-dose CT reconstruction', a: 'A. P. Singh, M. Khurana, S. Tiwari', v: 'IEEE International Conference on Interdisciplinary Approaches in Technology and Management for Social Innovation (IATMSI 2026)', doi: '10.1109/IATMSI68868.2026.11466013' },
@@ -1274,18 +1255,18 @@ const PUBS = [
     byId.forEach((a, id) => { const s = document.getElementById(id); if (s) io.observe(s); });
   });
 
-  /* ---------- News: auto-scrolling ticker; a click on the card or on "View all news" opens the full list ---------- */
+  /* ---------- News: auto-scrolling ticker; a click on the card or on "View all news" opens the full list on a full-screen page ---------- */
   safe(() => {
     const btn = document.getElementById('news-toggle'), list = document.getElementById('news');
     const view = document.getElementById('news-view'), pause = document.getElementById('news-pause');
     const card = list.closest('.news-card');
     const dlg = document.getElementById('news-dialog'), all = document.getElementById('news-all');
     const items = Array.from(list.children);
-    // fixed colour per item, so the copied half of the ticker and the pop-up match the original
+    // fixed colour per item, so the copied half of the ticker and the full-screen page match the original
     const COLORS = ['#3333b2', '#e6338f', '#16a34a', '#f97316', '#0891b2', '#7c3aed'];
     items.forEach((li, i) => li.style.setProperty('--c', COLORS[i % COLORS.length]));
 
-    // all news in a pop-up (native <dialog>; a plain fixed box in very old browsers)
+    // all news on a full-screen page (native <dialog>; a plain fixed box in very old browsers)
     let dialogReady = false;
     if (dlg && all && card && items.length) {
       items.forEach((li) => all.appendChild(li.cloneNode(true)));
@@ -1335,7 +1316,7 @@ const PUBS = [
       card.classList.add('clickable');
       if (view) view.title = 'Click to see all news';
       card.addEventListener('click', (e) => {
-        if (e.target.closest('button, a')) return;
+        if (e.target.closest('button, a[href]')) return; // a link in the news opens its paper, not this page
         const sel = window.getSelection && window.getSelection();
         if (sel && !sel.isCollapsed && card.contains(sel.anchorNode)) return; // let visitors select text
         const li = e.target.closest('li');
@@ -1370,8 +1351,8 @@ const PUBS = [
       return;
     }
 
-    if (dialogReady) return; // "View all news" opens the pop-up
-    // fallback without the pop-up: expand the list in place
+    if (dialogReady) return; // "View all news" opens the full-screen page
+    // fallback without that page: expand the list in place
     if (!list.querySelectorAll('li.more').length) return;
     const label = 'Show all news (' + items.length + ')';
     btn.textContent = label;
@@ -1383,6 +1364,33 @@ const PUBS = [
       btn.setAttribute('aria-expanded', String(open));
       btn.textContent = open ? 'Show less' : label;
     });
+  });
+
+  /* ---------- News: a paper's name becomes a link once that paper is online ----------
+     In the news list a paper is wrapped in <a data-paper="first words of its title">. When PUBS holds
+     a paper whose title starts with those words and has a doi or url (typed in by hand, or found on
+     OpenAlex after publication), its name links there. Otherwise it stays plain text. */
+  safe(() => {
+    const words = (s) => String(s || '').normalize('NFKD').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+    const update = () => {
+      const online = PUBS.filter((p) => p.doi || p.url).map((p) => [words(p.title) + ' ', p]);
+      document.querySelectorAll('.news a[data-paper]').forEach((a) => {
+        const k = words(a.getAttribute('data-paper'));
+        const hit = k ? online.find((o) => o[0].startsWith(k + ' ')) : null;
+        if (hit) {
+          a.href = hit[1].doi ? 'https://doi.org/' + hit[1].doi : hit[1].url;
+          a.target = '_blank';
+          a.rel = 'noopener';
+          a.title = 'Open the paper';
+          // keyboard users reach these links on the full-screen page; the moving ticker stays out of the tab order
+          if (a.closest('.ticker .news-view')) a.tabIndex = -1;
+        } else {
+          ['href', 'target', 'rel', 'title', 'tabindex'].forEach((n) => a.removeAttribute(n));
+        }
+      });
+    };
+    update();
+    document.addEventListener('pubsupdated', update);
   });
 
   /* ---------- Show CV links only once cv.pdf exists ---------- */
