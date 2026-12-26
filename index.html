@@ -395,6 +395,23 @@
     .ach-ring span { width: 124px; height: 124px; font-size: 16px; }
   }
 
+  /* Awards: the certificate beside its details */
+  .award { display: flex; align-items: center; gap: 28px; padding: 22px; border-radius: 18px; background: var(--surface); box-shadow: var(--shadow); }
+  .award + .award { margin-top: 20px; }
+  .award-cert { flex: none; width: 40%; max-width: 400px; margin: 0; }
+  .award-cert a { display: block; overflow: hidden; border: 1px solid var(--line-2); border-radius: 10px; cursor: zoom-in; }
+  .award-cert a:hover { border-color: var(--pink); }
+  .award-cert img { display: block; width: 100%; height: auto; }
+  .award-body { display: flex; flex: 1; flex-direction: column; gap: 8px; min-width: 0; }
+  .award-body .top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 10px; }
+  .award-body h4 { margin: 0; font: 700 21px/1.3 var(--serif); color: var(--text); }
+  .award-body p { margin: 0; font-size: 15.5px; color: var(--text-2); }
+  .award-body .who { font-size: 14.5px; color: var(--muted); }
+  @media (max-width: 760px) {
+    .award { flex-direction: column; align-items: stretch; gap: 18px; }
+    .award-cert { width: 100%; max-width: none; }
+  }
+
   /* Tables in the slide style: cyan header, ice rows */
   .table-wrap { overflow-x: auto; border-radius: 16px; box-shadow: var(--shadow); }
   table.cyan { width: 100%; min-width: 620px; border-collapse: collapse; background: var(--surface); font-size: 15px; }
@@ -404,7 +421,7 @@
   table.cyan td:first-child { font: 600 16px/1.45 var(--serif); color: var(--text); }
   table.cyan td:nth-child(2), table.cyan td:nth-child(3) { white-space: nowrap; }
   .status { display: inline-block; padding: 3px 11px; border-radius: 999px; color: #fff; font-size: 13px; font-weight: 900; white-space: nowrap; }
-  .s-done { background: #16a34a; } .s-near { background: #f97316; } .s-on { background: #2563eb; } .s-pub { background: #7c3aed; } .s-filed { background: #0891b2; } .s-grant { background: #e6338f; }
+  .s-done { background: #16a34a; } .s-near { background: #f97316; } .s-on { background: #2563eb; } .s-pub { background: #7c3aed; } .s-filed { background: #0891b2; } .s-grant { background: #e6338f; } .s-award { background: #a16207; }
 
   .cards-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
   @media (max-width: 760px) { .cards-2 { grid-template-columns: minmax(0, 1fr); } }
@@ -591,11 +608,12 @@
            turn off animation see a short list without the items marked class="more". -->
       <div class="news-view" id="news-view">
       <ol class="news" id="news">
+        <li><time>2026</time><span><em>PW-STAD</em> received a Special Mention in the Best Paper Award at <strong>ICVGIP 2026</strong>, Kolkata.</span></li>
         <li><time>2026</time><span>Poisson-constrained ℓ<sub>1/2</sub> directional total variation for low-dose limited-angle CT accepted at <strong>IEEE CMES 2027</strong>.</span></li>
         <li><time>2026</time><span>Two papers accepted at <strong>OCIT 2026</strong>: <em>SQI-Adapt</em> for multimodal driver drowsiness detection and <em>CRF-PMSAM</em> for sEMG gesture recognition.</span></li>
         <li><time>2026</time><span>MLEM reconstruction with fractional-order multi-notch spectral regularization, in <strong>IEEE Signal Processing Letters</strong>.</span></li>
         <li><time>2026</time><span>Three papers accepted at <strong>ICVGIP 2026</strong>: <em>SIA</em>, <em>PW-STAD</em> and <em>SF-UPER</em>.</span></li>
-        <li><time>2026</time><span>Low-light driver drowsiness detection with dual attention and explainable AI published in <strong>Scientific Reports</strong>.</span></li>
+        <li class="more"><time>2026</time><span>Low-light driver drowsiness detection with dual attention and explainable AI published in <strong>Scientific Reports</strong>.</span></li>
         <li class="more"><time>2026</time><span>EEG–ECG fusion for driver cognitive load accepted at <strong>CODS 2026</strong>.</span></li>
         <li class="more"><time>2026</time><span>LOSO benchmarking for camera-based drowsiness detection accepted at <strong>IEEE DELCON 2026</strong>.</span></li>
         <li class="more"><time>2026</time><span>Robust inner-speech EEG modelling accepted at <strong>ICIIS 2026</strong>.</span></li>
@@ -826,6 +844,23 @@
         </article>
       </div>
 
+      <!-- AWARDS: newest first; copy one <article class="award"> block per award. The certificate
+           image sits in the repository root. If the image is missing, the details show without it. -->
+      <h3 class="sub-title" id="awards">Awards and recognition</h3>
+      <article class="award">
+        <figure class="award-cert">
+          <a href="icvgip2026-special-mention.jpg" target="_blank" rel="noopener" title="Open the certificate at full size">
+            <img src="icvgip2026-special-mention.jpg" alt="Certificate of the ICVGIP Best Paper Award 2026: Special Mention for the paper PW-STAD by Shailendra Tiwari, Manju Khurana and Anurag Tiwari" width="1355" height="997" loading="lazy" decoding="async" onerror="this.closest('figure').remove()">
+          </a>
+        </figure>
+        <div class="award-body">
+          <div class="top"><span class="status s-award">ICVGIP 2026</span><span class="pod-sub">Kolkata, 21 to 24 December 2026</span></div>
+          <h4>Special Mention, Best Paper Award</h4>
+          <p>For the paper <em>PW-STAD: Photon-Weighted Structure-Tensor Anisotropic Diffusion for Sparse-View CT Reconstruction</em></p>
+          <p class="who">S. Tiwari, M. Khurana, A. Tiwari</p>
+        </div>
+      </article>
+
       <h3 class="sub-title">Doctoral supervision</h3>
       <div class="table-wrap">
         <table class="cyan">
@@ -891,6 +926,7 @@
           </svg>
           <div class="feat-body">
             <span class="venue" style="--c:#3333b2">ICVGIP 2026, accepted</span>
+            <span class="venue" style="--c:#a16207">Special Mention, Best Paper Award</span>
             <h3><a href="https://scholar.google.com/scholar?q=%22PW-STAD%22+sparse-view+CT" target="_blank" rel="noopener">PW-STAD: Photon-Weighted Structure-Tensor Anisotropic Diffusion for Sparse-View CT Reconstruction</a></h3>
             <p>Training-free sparse-view CT reconstruction with photon-weighted, structure-tensor-guided anisotropic diffusion.</p>
             <div class="authors"><strong>S. Tiwari</strong>, M. Khurana, A. Tiwari</div>
@@ -1062,7 +1098,7 @@
         <address>Department of Computer Science &amp; Engineering<br>Thapar Institute of Engineering &amp; Technology<br>Bhadson Road, Patiala<br>Punjab 147004, India</address>
       </div>
     </div>
-    <div class="copy"><span>© <span id="copy-year">2026</span> Shailendra Tiwari</span><span id="last-updated">Last updated November 2026</span></div>
+    <div class="copy"><span>© <span id="copy-year">2026</span> Shailendra Tiwari</span><span id="last-updated">Last updated December 2026</span></div>
   </div>
 </footer>
 
